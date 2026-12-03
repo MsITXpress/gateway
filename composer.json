@@ -38,7 +38,7 @@
                 "MsITXpress\\Gateway\\GatewayServiceProvider"
             ],
             "aliases": {
-                "Gateway": "MsITXpress\\Gateway\\Facades\\Gateway"
+                "XpressGateway": "MsITXpress\\Gateway\\Facades\\XpressGateway"
             }
         }
     },

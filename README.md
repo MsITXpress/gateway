@@ -5,13 +5,13 @@ SMS, OTP, AI, Social (Facebook, Instagram, WhatsApp) and your wallet, paid from
 one balance in BDT.
 
 ```php
-use MsITXpress\Gateway\Facades\Gateway;
+use MsITXpress\Gateway\Facades\XpressGateway;
 
-Gateway::sms()->send('01711000000', 'আপনার অর্ডার কনফার্ম হয়েছে');
-Gateway::otp()->send('01711000000', brand: 'MyShop');
-Gateway::otp()->check('01711000000', $request->code);   // true or false
-Gateway::ai()->ask('Write a caption for a red saree');
-Gateway::wallet()->balance();                             // ['balance' => 1520.5, ...]
+XpressGateway::sms()->send('01711000000', 'আপনার অর্ডার কনফার্ম হয়েছে');
+XpressGateway::otp()->send('01711000000', brand: 'MyShop');
+XpressGateway::otp()->check('01711000000', $request->code);   // true or false
+XpressGateway::ai()->ask('Write a caption for a red saree');
+XpressGateway::wallet()->balance();                             // ['balance' => 1520.5, ...]
 ```
 
 ## Install
@@ -39,17 +39,17 @@ To change the defaults: `php artisan vendor:publish --tag=msitxpress-config`.
 ## SMS
 
 ```php
-$batch = Gateway::sms()->send(['01711000000', '01811000000'], 'Sale starts today!');
+$batch = XpressGateway::sms()->send(['01711000000', '01811000000'], 'Sale starts today!');
 // ['batch_id' => ..., 'cost' => 0.5, 'invalid' => [], 'messages' => [['id' => ..., 'to' => ...]]]
 
-Gateway::sms()->status($batch['messages'][0]['id']);   // queued, sent, delivered or failed
+XpressGateway::sms()->status($batch['messages'][0]['id']);   // queued, sent, delivered or failed
 ```
 
 Each call sends an `Idempotency-Key`, so a retry never sends the message twice.
 Pass your own key (for example the order id) to keep it stable across jobs:
 
 ```php
-Gateway::sms()->send($order->phone, $text, idempotencyKey: "order-{$order->id}-shipped");
+XpressGateway::sms()->send($order->phone, $text, idempotencyKey: "order-{$order->id}-shipped");
 ```
 
 ### As a notification
@@ -79,9 +79,9 @@ otherwise its `phone` attribute.
 We make, send and check the code; you never store it.
 
 ```php
-$otp = Gateway::otp()->send('01711000000', brand: 'MyShop');
+$otp = XpressGateway::otp()->send('01711000000', brand: 'MyShop');
 
-if (Gateway::otp()->check('01711000000', $request->code, $otp['otp_id'])) {
+if (XpressGateway::otp()->check('01711000000', $request->code, $otp['otp_id'])) {
     // verified
 }
 ```
@@ -91,25 +91,25 @@ if (Gateway::otp()->check('01711000000', $request->code, $otp['otp_id'])) {
 Requests and replies follow OpenAI's shape, so existing code ports easily.
 
 ```php
-Gateway::ai()->ask('Summarise this review', system: 'Answer in Bangla');
+XpressGateway::ai()->ask('Summarise this review', system: 'Answer in Bangla');
 
-Gateway::ai()->chat([
+XpressGateway::ai()->chat([
     ['role' => 'system', 'content' => 'You are a helpful shop assistant.'],
     ['role' => 'user', 'content' => 'Do you deliver to Sylhet?'],
 ], ['max_tokens' => 300]);
 
-Gateway::ai()->responses('Hello', ['instructions' => 'Be brief']);
+XpressGateway::ai()->responses('Hello', ['instructions' => 'Be brief']);
 
 // Ready-made writing: caption, description, product_copy, seo_meta, rewrite
-Gateway::ai()->content('product_copy', 'Cotton saree, red, 6 yards', ['language' => 'bn', 'variants' => 3]);
+XpressGateway::ai()->content('product_copy', 'Cotton saree, red, 6 yards', ['language' => 'bn', 'variants' => 3]);
 
 // Images run in the background
-$job = Gateway::ai()->generateImage('A red saree on a white background', ['size' => '1024x1024']);
-Gateway::ai()->image($job['id']);   // poll until status is completed
+$job = XpressGateway::ai()->generateImage('A red saree on a white background', ['size' => '1024x1024']);
+XpressGateway::ai()->image($job['id']);   // poll until status is completed
 
 // Realtime voice from the browser's WebRTC offer
-$call = Gateway::ai()->startVoice($sdpOffer, ['voice' => 'alloy'], maxSeconds: 120);
-Gateway::ai()->endVoice($call['id'], usedSeconds: 47);
+$call = XpressGateway::ai()->startVoice($sdpOffer, ['voice' => 'alloy'], maxSeconds: 120);
+XpressGateway::ai()->endVoice($call['id'], usedSeconds: 47);
 ```
 
 ## Social
@@ -119,22 +119,22 @@ stay with us; you call the Graph API through the connection.
 
 ```php
 // 1. Once: where we send events, and where the owner lands after connecting.
-$endpoint = Gateway::social()->endpoint('My shop', route('meta.webhook'), route('social.connected'));
+$endpoint = XpressGateway::social()->endpoint('My shop', route('meta.webhook'), route('social.connected'));
 // Save $endpoint['secret'] as MSITXPRESS_WEBHOOK_SECRET (shown only on create or rotate).
 
 // 2. Send the page owner to this link.
-$link = Gateway::social()->connect($endpoint['id'], posting: true);
+$link = XpressGateway::social()->connect($endpoint['id'], posting: true);
 return redirect($link['url']);
 
 // 3. Use the connected pages.
-foreach (Gateway::social()->connections() as $page) { /* ... */ }
+foreach (XpressGateway::social()->connections() as $page) { /* ... */ }
 
-Gateway::social()->graph($connectionId, 'POST', 'me/messages', [
+XpressGateway::social()->graph($connectionId, 'POST', 'me/messages', [
     'recipient' => ['id' => $psid],
     'message' => ['text' => 'Thanks for your message!'],
 ], bot: true);
 
-Gateway::social()->media($connectionId, $mediaId)->body();   // a photo or voice note a customer sent
+XpressGateway::social()->media($connectionId, $mediaId)->body();   // a photo or voice note a customer sent
 ```
 
 Billing: `plans()` (no key needed), `billing()`, `quote()`, `subscribe()`,
@@ -154,11 +154,11 @@ Route::post('/meta/webhook', MetaWebhookController::class)->middleware('msitxpre
 ## Wallet
 
 ```php
-Gateway::wallet()->balance();
-Gateway::wallet()->usage(from: '2026-12-01', to: '2026-12-31', service: 'sms');
-Gateway::wallet()->transactions(page: 1);
-Gateway::wallet()->rechargeMethods();
-Gateway::wallet()->recharge('bkash', 500, '01711000000', 'TRX8A7B6C5');
+XpressGateway::wallet()->balance();
+XpressGateway::wallet()->usage(from: '2026-12-01', to: '2026-12-31', service: 'sms');
+XpressGateway::wallet()->transactions(page: 1);
+XpressGateway::wallet()->rechargeMethods();
+XpressGateway::wallet()->recharge('bkash', 500, '01711000000', 'TRX8A7B6C5');
 ```
 
 ## Errors
@@ -182,7 +182,7 @@ that the key is missing. All of them extend `MsITXpressException`.
 
 ```php
 try {
-    Gateway::sms()->send($phone, $text);
+    XpressGateway::sms()->send($phone, $text);
 } catch (InsufficientBalanceException $e) {
     report("Recharge needed: {$e->balance()} BDT left");
 }
@@ -191,16 +191,16 @@ try {
 ## Testing your app
 
 ```php
-Gateway::fake();                                           // nothing leaves your app
-Gateway::fake(['otp/verify' => ['verified' => false]]);    // or choose the reply
+XpressGateway::fake();                                           // nothing leaves your app
+XpressGateway::fake(['otp/verify' => ['verified' => false]]);    // or choose the reply
 
 // ...run your code...
 
-Gateway::assertSmsSent(fn (array $sms) => $sms['to'] === '01711000000');
-Gateway::assertSmsSentTimes(1);
-Gateway::assertOtpSent('01711000000');
-Gateway::assertNotSent('chat/completions');
-Gateway::assertNothingSent();
+XpressGateway::assertSmsSent(fn (array $sms) => $sms['to'] === '01711000000');
+XpressGateway::assertSmsSentTimes(1);
+XpressGateway::assertOtpSent('01711000000');
+XpressGateway::assertNotSent('chat/completions');
+XpressGateway::assertNothingSent();
 ```
 
 ## Local development

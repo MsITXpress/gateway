@@ -14,7 +14,7 @@ abstract class TestCase extends Orchestra
 
     protected function getPackageAliases($app): array
     {
-        return ['Gateway' => \MsITXpress\Gateway\Facades\Gateway::class];
+        return ['XpressGateway' => \MsITXpress\Gateway\Facades\XpressGateway::class];
     }
 
     protected function defineEnvironment($app): void

@@ -24,7 +24,7 @@ use MsITXpress\Gateway\Testing\GatewayFake;
  *
  * @see GatewayManager
  */
-class Gateway extends Facade
+class XpressGateway extends Facade
 {
     // Resolved fresh each call, so config changes and Http::fake() always apply.
     protected static $cached = false;

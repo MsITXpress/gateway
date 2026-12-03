@@ -4,7 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Route;
-use MsITXpress\Gateway\Facades\Gateway;
+use MsITXpress\Gateway\Facades\XpressGateway;
 use MsITXpress\Gateway\Notifications\SmsMessage;
 
 class OrderShipped extends Notification
@@ -28,26 +28,26 @@ class Customer
 }
 
 test('the notification channel sends the sms', function () {
-    Gateway::fake();
+    XpressGateway::fake();
 
     (new Customer)->notify(new OrderShipped);
 
-    Gateway::assertSmsSent(fn (array $sms) => $sms['to'] === '01711000000'
+    XpressGateway::assertSmsSent(fn (array $sms) => $sms['to'] === '01711000000'
         && $sms['message'] === 'Your order is on the way' && $sms['sender_id'] === 'MYSHOP');
-    Gateway::assertSmsSentTimes(1);
+    XpressGateway::assertSmsSentTimes(1);
 });
 
 test('the fake answers with defaults or what you give it', function () {
     config(['msitxpress.key' => null]);
-    Gateway::fake(['otp/verify' => ['verified' => false]]);
+    XpressGateway::fake(['otp/verify' => ['verified' => false]]);
 
-    expect(Gateway::otp()->send('017')['code'])->toBe('123456')
-        ->and(Gateway::otp()->check('017', '000000'))->toBeFalse()
-        ->and(Gateway::ai()->ask('Hi'))->toBe('This is a fake reply.')
-        ->and(Gateway::wallet()->balance()['balance'])->toEqual(1000);
+    expect(XpressGateway::otp()->send('017')['code'])->toBe('123456')
+        ->and(XpressGateway::otp()->check('017', '000000'))->toBeFalse()
+        ->and(XpressGateway::ai()->ask('Hi'))->toBe('This is a fake reply.')
+        ->and(XpressGateway::wallet()->balance()['balance'])->toEqual(1000);
 
-    Gateway::assertOtpSent('017');
-    Gateway::assertNotSent('messages');
+    XpressGateway::assertOtpSent('017');
+    XpressGateway::assertNotSent('messages');
 });
 
 test('the webhook middleware accepts only our signature', function () {
@@ -62,5 +62,5 @@ test('the webhook middleware accepts only our signature', function () {
 });
 
 test('no secret configured refuses every webhook', function () {
-    expect(Gateway::webhook()->verify('{}', 'sha256='.hash_hmac('sha256', '{}', '')))->toBeFalse();
+    expect(XpressGateway::webhook()->verify('{}', 'sha256='.hash_hmac('sha256', '{}', '')))->toBeFalse();
 });

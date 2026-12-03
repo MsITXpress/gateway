@@ -9,11 +9,11 @@ use MsITXpress\Gateway\Http\Client;
 use PHPUnit\Framework\Assert;
 
 /**
- * Gateway::fake() in your tests: nothing reaches Ms IT Xpress, every call gets
+ * XpressGateway::fake() in your tests: nothing reaches Ms IT Xpress, every call gets
  * a canned success (or what you pass), and you can assert what was sent.
  *
- *   Gateway::fake(['otp/verify' => ['verified' => false]]);
- *   Gateway::assertSmsSent(fn (array $sms) => $sms['to'] === '01711000000');
+ *   XpressGateway::fake(['otp/verify' => ['verified' => false]]);
+ *   XpressGateway::assertSmsSent(fn (array $sms) => $sms['to'] === '01711000000');
  */
 class GatewayFake
 {
